@@ -230,6 +230,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();
     if(px>366&&px<466&&py>13&&py<47){boom(px,py,.9);thud(.25);openShop();return}
     if(px>246&&px<358&&py>13&&py<47){boom(px,py,.9);thud(.25);startCloset(1);return}
     if(Math.hypot(px-198,py-30)<22){thud(.25);startSupport();return}
+    if(Math.hypot(px-(W-28),py-138)<24){thud(.25);promoOpen();return}
     if(Math.hypot(px-148,py-30)<24||(!HP.seen&&px>110&&px<190&&py>12&&py<70)){thud(.25);startHelp();return}
     if(px>102&&px<378&&py>568&&py<602){boom(px,py,.5);mpSoon();return}
     if(Math.abs(px-W/2)<100&&Math.abs(py-468)<40){boom(px,py,1.6);thud();selOpen()}else{boom(px,py,1.2+Math.random()*.6);thud()}
@@ -497,8 +498,8 @@ function drawStart(){
   const bp=1+Math.sin(now/180)*.04;ctx.save();ctx.translate(W/2,468);ctx.scale(bp,bp);
   ctx.shadowColor='#ffb300';ctx.shadowBlur=24;ctx.fillStyle='#d6336c';ctx.beginPath();ctx.roundRect(-100,-34,200,68,24);ctx.fill();
   ctx.shadowBlur=0;ctx.lineWidth=5;ctx.strokeStyle='#ffd23f';ctx.stroke();icTri(-58,1,28,1);text('PLAY',14,12,34);ctx.restore();
-  drawMpButton(now);drawShopBtn(now);drawHelpBtn(now);drawSvBtn(now);if(helpAuto&&stN>40){helpAuto=false;startHelp();HP.forced=true}
-  ctx.font='11px monospace';ctx.textAlign='left';ctx.fillStyle='#ffffff99';ctx.fillText('muziek: '+mStatus,8,H-8);ctx.textAlign='right';ctx.fillText('v125 · '+(netAvail()?'samen spelen aan':'solo-versie'),W-8,H-8);ctx.textAlign='left';
+  drawMpButton(now);drawShopBtn(now);drawHelpBtn(now);drawSvBtn(now);drawPromoBtn(now);if(helpAuto&&stN>40){helpAuto=false;startHelp();HP.forced=true}
+  ctx.font='11px monospace';ctx.textAlign='left';ctx.fillStyle='#ffffff99';ctx.fillText('muziek: '+mStatus,8,H-8);ctx.textAlign='right';ctx.fillText('v126 · '+(netAvail()?'samen spelen aan':'solo-versie'),W-8,H-8);ctx.textAlign='left';
   if(!unlocked&&Math.floor(now/500)%2){icSpeaker(W/2-108,62,20,true,'#ffe9c2');text('tik of druk ergens voor geluid',W/2+10,68,15,'#ffe9c2')}
   if(flash>.01){ctx.fillStyle=`rgba(255,225,160,${flash*.35})`;ctx.fillRect(-20,-20,W+40,H+40);flash*=.88}
   ctx.restore();
@@ -3107,6 +3108,33 @@ function gtDrawPlayer(){const P=GT.p,T=GT.T;ctx.save();ctx.translate(P.x,P.y);ct
     else{ctx.rotate(aim);if(Math.cos(aim)<0)ctx.scale(1,-1);gtWIcon(GT.wi,10,0,.75)}}
   ctx.restore()}
 
+
+// ===== ACTIECODES =====
+const PROMO={DOEDELKUT67:2000};
+let promoUsed=[];try{promoUsed=JSON.parse(localStorage.getItem('doedelzak-codes')||'[]')}catch(e){}
+let promoEl=null,promoFx=[];
+function drawPromoBtn(now){const x=W-28,y=138,p=(now/1400)%1;ctx.save();ctx.strokeStyle='rgba(255,210,63,'+(.8*(1-p))+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,18+p*10,0,7);ctx.stroke();
+  const g=ctx.createLinearGradient(0,y-17,0,y+17);g.addColorStop(0,'#ff7ab8');g.addColorStop(1,'#d6336c');ctx.fillStyle=g;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();ctx.stroke();
+  const b=Math.sin(now/300)*1.2;ctx.translate(x,y+b);ctx.fillStyle='#ffd23f';ctx.strokeStyle='#8a4a00';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(-8,-2,16,10,2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.roundRect(-9.5,-6,19,5,1.5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#e8364a';ctx.fillRect(-1.6,-6,3.2,14);ctx.strokeStyle='#e8364a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(-3.5,-8,3.4,2.2,.5,0,7);ctx.ellipse(3.5,-8,3.4,2.2,-.5,0,7);ctx.stroke();ctx.restore();
+  promoFx=promoFx.filter(f=>now-f.t<1600);promoFx.forEach(f=>{const k=(now-f.t)/1600;f.x+=f.vx;f.y+=f.vy;f.vy+=.25;ctx.save();ctx.globalAlpha=1-k;icCoin(f.x,f.y,16);ctx.restore()})}
+function promoOpen(){if(promoEl)return;const d=document.createElement('div');promoEl=d;d.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(30,10,50,.55);display:flex;align-items:flex-start;justify-content:center;padding-top:max(14vh,24px);box-sizing:border-box;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)';
+  d.innerHTML='<div id="pmCard" style="width:min(340px,88vw);box-sizing:border-box;background:linear-gradient(180deg,#fff8ec,#ffe9d2);border:4px solid #ffd23f;border-radius:28px;padding:22px 20px 18px;box-shadow:0 18px 40px rgba(40,0,60,.45);text-align:center;font-family:Fredoka,Trebuchet MS,sans-serif;transform:scale(.9);opacity:0;transition:transform .22s cubic-bezier(.2,1.4,.4,1),opacity .18s">'+
+   '<div style="font:400 34px Bangers,Fredoka,sans-serif;letter-spacing:1px;color:#d6336c;text-shadow:0 2px 0 #ffd23f">ACTIECODE</div>'+
+   '<div style="font:500 14px Fredoka,sans-serif;color:#6a4a5a;margin:2px 0 14px">Heb je een code? Vul hem hier in voor gratis muntjes!</div>'+
+   '<input id="pmIn" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" style="width:100%;box-sizing:border-box;font:700 20px Fredoka,sans-serif;letter-spacing:3px;text-align:center;text-transform:uppercase;padding:12px 14px;border-radius:18px;border:3px solid #e8c8a8;background:#fff;color:#3a1a2a;outline:none">'+
+   '<div id="pmMsg" style="min-height:22px;margin:10px 0 6px;font:600 14px Fredoka,sans-serif;color:#8a6a7a"></div>'+
+   '<div style="display:flex;gap:10px"><button id="pmX" style="flex:1;border:0;border-radius:18px;padding:12px;font:700 15px Fredoka,sans-serif;color:#fff;background:#9a8aa8;cursor:pointer;box-shadow:0 4px 0 #6a5a78">Sluiten</button><button id="pmGo" style="flex:1.4;border:0;border-radius:18px;padding:12px;font:700 15px Fredoka,sans-serif;color:#fff;background:linear-gradient(180deg,#3fbf6a,#2f9e57);cursor:pointer;box-shadow:0 4px 0 #1f6a3a">INWISSELEN</button></div></div>';
+  document.body.appendChild(d);const C=d.querySelector('#pmCard'),I=d.querySelector('#pmIn'),M=d.querySelector('#pmMsg');requestAnimationFrame(()=>{C.style.transform='scale(1)';C.style.opacity='1'});setTimeout(()=>{try{I.focus()}catch(e){}},120);
+  const close=()=>{if(!promoEl)return;C.style.transform='scale(.9)';C.style.opacity='0';d.style.transition='opacity .18s';d.style.opacity='0';setTimeout(()=>{d.remove()},200);promoEl=null};
+  const say=(t,c)=>{M.textContent=t;M.style.color=c};
+  const go=()=>{const k=I.value.toUpperCase().replace(/\s+/g,'');if(!k){say('Typ eerst een code.','#c0506a');return}
+    const v=PROMO[k];if(!v){say('Deze code bestaat niet (of is verlopen).','#c0506a');I.style.borderColor='#e8506a';C.animate&&C.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:260});blip(160,'square',.15,.05);return}
+    if(promoUsed.includes(k)){say('Deze code heb je al gebruikt!','#c0506a');blip(200,'square',.12,.05);return}
+    promoUsed.push(k);try{localStorage.setItem('doedelzak-codes',JSON.stringify(promoUsed))}catch(e){}wallet+=v;saveEco();I.style.borderColor='#3fbf6a';say('🎉 +'+v.toLocaleString('nl-NL')+' muntjes!','#2f9e57');
+    [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>blip(f,'triangle',.18,.07),i*90));const now=performance.now();for(let i=0;i<40;i++)promoFx.push({x:W/2,y:200,vx:(Math.random()-.5)*9,vy:-3-Math.random()*8,t:now+i*12});setTimeout(close,1500)};
+  d.querySelector('#pmGo').onclick=go;d.querySelector('#pmX').onclick=close;I.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();if(e.key==='Escape')close()});I.addEventListener('input',()=>{I.style.borderColor='#e8c8a8';say('','#8a6a7a')});
+  d.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target===d)close()});['pointerup','touchstart','touchend'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()))}
 // ===== DAMMEN TEGEN DOEDELZAK =====
 const DM_LV=[{n:'Makkelijk',d:'Doedelzak heeft net leren dammen',col:'#4cc46a',c:15},{n:'Gemiddeld',d:'Hij heeft er een boekje over gelezen',col:'#ffb52e',c:30},{n:'Moeilijk',d:'Hij oefent stiekem elke nacht',col:'#ff6a3d',c:60},{n:'Grootmeester',d:'Hamster-wereldkampioen. Veel succes.',col:'#c63bd6',c:100}];
 const DMD=[[-1,-1],[-1,1],[1,-1],[1,1]];
